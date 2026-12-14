@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Freelance Rate Calculator — ScopeGuard Kit</title>
+<meta name="description" content="Find the hourly rate that actually pays your bills: free browser-based calculator for freelancers. No sign-up, no data leaves your browser.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M9 21l5-5 3 3 6-7' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#0e1420; --ink-2:#2a3240; --muted:#5d6673; --faint:#8b93a0;
+    --line:#e5e3dc; --line-2:#efeee9; --paper:#faf9f6; --card:#fff;
+    --accent:#0f766e; --accent-2:#0d5f59; --accent-soft:#e6f3f1;
+    --radius:14px; --shadow:0 1px 2px rgba(14,20,32,.04), 0 8px 24px -12px rgba(14,20,32,.18);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{margin:0; line-height:1.22; letter-spacing:-.015em; font-weight:700}
+  p{margin:0}
+  a{color:var(--accent)}
+  .wrap{max-width:760px; margin:0 auto; padding:0 20px}
+  .top{border-bottom:1px solid var(--line); background:linear-gradient(180deg,#fff 0%, var(--paper) 100%)}
+  .topbar{display:flex; align-items:center; justify-content:space-between; height:58px}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:14.5px}
+  .logo{width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:10.5px;font-weight:800}
+  .badge{font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--accent-2); background:var(--accent-soft); border-radius:999px; padding:4px 9px}
+  .intro{padding:36px 20px 22px; text-align:center}
+  h1{font-size:clamp(25px,4.4vw,34px)}
+  .lede{margin:12px auto 0; color:var(--muted); max-width:56ch; font-size:15px}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden}
+  .card-b{padding:22px}
+  .fields{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  .field{display:flex; flex-direction:column; gap:6px; min-width:0}
+  .field.wide{grid-column:1/-1}
+  .lbl{font-size:12.5px; font-weight:600; color:var(--ink-2); display:flex; justify-content:space-between}
+  .lbl em{font-style:normal; font-weight:500; color:var(--faint)}
+  .inputwrap{position:relative; display:flex; align-items:center}
+  .cur{position:absolute; left:11px; font-size:13px; color:var(--faint); font-weight:600; pointer-events:none}
+  .suf{position:absolute; right:11px; font-size:13px; color:var(--faint); font-weight:600; pointer-events:none}
+  input[type=number],select{
+    width:100%; font:inherit; font-size:14.5px; color:var(--ink); background:#fff;
+    border:1px solid var(--line); border-radius:9px; padding:9px 11px; font-variant-numeric:tabular-nums;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input.has-cur{padding-left:28px}
+  input.has-suf{padding-right:34px}
+  input:focus,select:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(15,118,110,.13)}
+  select{appearance:none;-webkit-appearance:none;cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%238b93a0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 10px center; padding-right:28px}
+  .hint{font-size:11.5px; color:var(--faint); line-height:1.4}
+
+  .result{padding:26px 22px; background:linear-gradient(160deg,#0e1420 0%, #14202c 55%, #10312e 100%); color:#fff; text-align:center}
+  .res-label{font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:#9fb0ad; font-weight:700}
+  .res-value{font-size:clamp(44px,9vw,64px); font-weight:800; letter-spacing:-.03em; line-height:1.05; margin-top:6px; font-variant-numeric:tabular-nums}
+  .res-value span{font-size:.36em; font-weight:600; color:#9fb0ad; margin-left:2px; letter-spacing:0}
+  .res-sub{margin-top:10px; font-size:13px; color:#b9c7c4}
+  .res-sub b{color:#fff}
+  .res-pills{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:16px}
+  .pill{font-size:11.5px; font-weight:600; color:#cfdcda; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); border-radius:999px; padding:4px 10px}
+
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:0 22px 22px}
+  .mini{border:1px solid var(--line-2); border-radius:10px; padding:12px 14px}
+  .mini .k{font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--faint); font-weight:700}
+  .mini .v{font-size:18px; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums}
+  .mini .n{font-size:11px; color:var(--faint)}
+
+  .locked{position:relative; margin-top:26px}
+  .locked-inner{filter:blur(4px); opacity:.55; pointer-events:none; user-select:none}
+  .lock-over{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:8px; text-align:center; padding:20px; background:linear-gradient(180deg, rgba(250,249,246,.55), rgba(250,249,246,.9));
+  }
+  .lock-over .lock-title{font-weight:700; font-size:15px}
+  .lock-over .lock-sub{font-size:12.5px; color:var(--muted); max-width:34ch}
+  .lockicon{width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-size:15px}
+
+  .btn{
+    font:inherit; font-size:14px; font-weight:700; cursor:pointer; border-radius:10px; padding:12px 20px;
+    border:1px solid var(--accent); background:var(--accent); color:#fff; display:inline-flex; gap:8px; align-items:center;
+    text-decoration:none; box-shadow:0 6px 18px -8px rgba(15,118,110,.6)
+  }
+  .btn:hover{background:var(--accent-2); border-color:var(--accent-2); text-decoration:none; color:#fff}
+  .btn.ghost{background:#fff; color:var(--ink-2); border-color:var(--line); box-shadow:none; font-weight:600}
+  .btn.ghost:hover{background:#f7f7f4}
+  .cta{text-align:center; margin-top:26px}
+  .cta .small{font-size:12px; color:var(--faint); margin-top:10px}
+
+  .includes{list-style:none; padding:0; margin:0; display:grid; grid-template-columns:1fr 1fr; gap:9px 18px}
+  .includes li{font-size:13.5px; display:flex; gap:8px; align-items:flex-start; color:var(--ink-2)}
+  .includes li::before{content:"✓"; color:var(--accent); font-weight:800; flex:none}
+  .sect{margin-top:34px}
+  .sect h2{font-size:16px; margin-bottom:14px}
+  .note{font-size:12.5px; color:var(--faint); margin-top:16px; text-align:center}
+  footer{border-top:1px solid var(--line); margin-top:44px; padding:22px 0 40px; color:var(--faint); font-size:12px; text-align:center}
+
+  @media (max-width:600px){
+    .fields{grid-template-columns:1fr}
+    .field.wide{grid-column:auto}
+    .split{grid-template-columns:1fr}
+    .includes{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap topbar">
+    <div class="brand"><span class="logo">SG</span><span>ScopeGuard Kit</span></div>
+    <span class="badge">Free calculator</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>What should you actually charge per hour?</h1>
+    <p class="lede">
+      Most freelancers pick a number that sounds reasonable and then quietly subsidise their clients.
+      This free calculator works backwards from the life you want. Nothing is sent anywhere — it all runs in this page.
+    </p>
+  </div>
+
+  <section class="card">
+    <div class="card-b">
+      <div class="fields">
+        <label class="field">
+          <span class="lbl">Currency</span>
+          <select id="currency">
+            <option value="USD">USD $</option>
+            <option value="EUR">EUR €</option>
+            <option value="GBP">GBP £</option>
+            <option value="CAD">CAD C$</option>
+            <option value="AUD">AUD A$</option>
+            <option value="SGD">SGD S$</option>
+            <option value="INR">INR ₹</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="lbl">Weeks off <em>per year</em></span>
+          <span class="inputwrap">
+            <input class="has-suf" id="vacationWeeks" type="number" min="0" max="40" step="1" value="4" inputmode="numeric">
+            <span class="suf">wk</span>
+          </span>
+        </label>
+
+        <label class="field wide">
+          <span class="lbl">Take-home target <em>per year, after tax</em></span>
+          <span class="inputwrap">
+            <span class="cur" data-cur>$</span>
+            <input class="has-cur" id="takeHome" type="number" min="0" step="1000" value="60000" inputmode="numeric">
+          </span>
+          <span class="hint">What you want to keep for rent, savings and everything else.</span>
+        </label>
+
+        <label class="field">
+          <span class="lbl">Business expenses <em>/ year</em></span>
+          <span class="inputwrap">
+            <span class="cur" data-cur>$</span>
+            <input class="has-cur" id="expenses" type="number" min="0" step="500" value="6000" inputmode="numeric">
+          </span>
+          <span class="hint">Software, hardware, insurance, accountant.</span>
+        </label>
+
+        <label class="field">
+          <span class="lbl">Tax &amp; contributions <em>%</em></span>
+          <span class="inputwrap">
+            <input class="has-suf" id="taxRate" type="number" min="0" max="70" step="1" value="30" inputmode="decimal">
+            <span class="suf">%</span>
+          </span>
+          <span class="hint">Income tax + self-employment contributions.</span>
+        </label>
+
+        <label class="field">
+          <span class="lbl">Work hours <em>per week</em></span>
+          <span class="inputwrap">
+            <input class="has-suf" id="hoursPerWeek" type="number" min="1" max="80" step="1" value="40" inputmode="numeric">
+            <span class="suf">h</span>
+          </span>
+          <span class="hint">Total time at the desk.</span>
+        </label>
+
+        <label class="field">
+          <span class="lbl">Unbillable share <em>%</em></span>
+          <span class="inputwrap">
+            <input class="has-suf" id="nonBillable" type="number" min="0" max="90" step="1" value="35" inputmode="numeric">
+            <span class="suf">%</span>
+          </span>
+          <span class="hint">Sales, admin, email, learning. Most people guess 20 — it's 30–40.</span>
+        </label>
+
+        <label class="field">
+          <span class="lbl">Buffer / margin <em>%</em></span>
+          <span class="inputwrap">
+            <input class="has-suf" id="margin" type="number" min="0" max="100" step="1" value="20" inputmode="numeric">
+            <span class="suf">%</span>
+          </span>
+          <span class="hint">Cover for scope creep, late payers, dead weeks.</span>
+        </label>
+
+        <label class="field">
+          <span class="lbl">Billable hours <em>per day</em></span>
+          <span class="inputwrap">
+            <input class="has-suf" id="billablePerDay" type="number" min="1" max="12" step="0.5" value="6" inputmode="decimal">
+            <span class="suf">h</span>
+          </span>
+          <span class="hint">Used to convert your rate into a day rate.</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="result">
+      <div class="res-label">Your minimum viable rate</div>
+      <div class="res-value" id="rateValue">$90<span>/h</span></div>
+      <div class="res-sub">
+        Break-even floor <b id="floorValue">$74</b> · <b id="bufferValue">20%</b> buffer · <b id="hoursValue">1,248</b> billable hours a year
+      </div>
+      <div class="res-pills">
+        <span class="pill" id="pillDay">Day rate $540</span>
+        <span class="pill" id="pillWeek">Week rate $2,340</span>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="mini">
+        <div class="k">Revenue you must invoice</div>
+        <div class="v" id="revValue">$91,714</div>
+        <div class="n" id="revNote">to take home $60,000</div>
+      </div>
+      <div class="mini">
+        <div class="k">If you billed every billable hour</div>
+        <div class="v" id="keepValue">$74,424</div>
+        <div class="n" id="keepNote">take-home at this rate</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="locked">
+    <div class="locked-inner" aria-hidden="true">
+      <section class="card">
+        <div class="card-b">
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+            <strong style="font-size:13px">Project quote — Website redesign</strong>
+            <span style="font-size:12px;color:#5d6673">40 h + 15%</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px dashed #efeee9"><span>Contingency</span><span>46 h billed</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px dashed #efeee9"><span>Project total</span><span>$4,150</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px dashed #efeee9"><span>Deposit 40%</span><span>$1,660</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0"><span>Rush +30%</span><span>$5,400</span></div>
+        </div>
+      </section>
+      <section class="card" style="margin-top:12px">
+        <div class="card-b">
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+            <strong style="font-size:13px">Change order — extra landing page</strong>
+            <span style="font-size:12px;color:#5d6673">4 h × 1.25</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0"><span>Out-of-scope rate</span><span>$113/h</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0"><span>Total</span><span>$565</span></div>
+        </div>
+      </section>
+    </div>
+    <div class="lock-over">
+      <span class="lockicon">🔒</span>
+      <span class="lock-title">Project quotes &amp; change orders are in the full kit</span>
+      <span class="lock-sub">Turn your rate into a fixed-fee quote with contingency, deposit and rush pricing — and price out-of-scope requests before you build them.</span>
+    </div>
+  </div>
+
+  <div class="cta">
+    <a class="btn" id="buyLink" href="https://younghonest.gumroad.com/l/scopeguard-kit/LAUNCH4" rel="noopener">Get the ScopeGuard Kit — $10 (Launch)</a>
+    <div class="small">One-time payment · 5 files · works offline · no subscription</div>
+  </div>
+
+  <section class="sect">
+    <h2>What's in the full kit</h2>
+    <ul class="includes">
+      <li>Rate calculator with day, week &amp; project pricing</li>
+      <li>Project quote with contingency, deposit and rush pricing</li>
+      <li>Out-of-scope change-order builder</li>
+      <li>One-click quote summary you can paste into a proposal</li>
+      <li>18 copy-paste client scripts (scope creep, late invoices, rate rises)</li>
+      <li>One-page proposal + SOW template</li>
+    </ul>
+    <p class="note">This demo page is free to share. The full kit is a single download, no account needed.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">ScopeGuard Kit · Free rate calculator · Your numbers never leave this browser</div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ------------------------------------------------------------------
+     Replace this with your own Gumroad product URL before publishing.
+  ------------------------------------------------------------------ */
+  var GUMROAD_URL = "https://younghonest.gumroad.com/l/scopeguard-kit/LAUNCH4";
+  var buy = document.getElementById("buyLink");
+  if (buy && GUMROAD_URL) buy.setAttribute("href", GUMROAD_URL);
+
+  var $ = function (id) { return document.getElementById(id); };
+  var clamp = function (v, lo, hi) { return Math.min(hi, Math.max(lo, v)); };
+  var num = function (el) { var v = parseFloat(el.value); return isFinite(v) ? v : 0; };
+  var roundUp = function (v, step) { return step > 0 ? Math.ceil(v / step - 1e-9) * step : v; };
+
+  var CUR = "USD";
+  var SYMBOLS = { USD: "$", EUR: "€", GBP: "£", CAD: "C$", AUD: "A$", SGD: "S$", INR: "₹" };
+
+  function money(v, dp) {
+    if (!isFinite(v)) v = 0;
+    var d = dp === undefined ? 0 : dp;
+    try {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency", currency: CUR, minimumFractionDigits: d, maximumFractionDigits: d
+      }).format(v);
+    } catch (e) { return (SYMBOLS[CUR] || "") + v.toFixed(d); }
+  }
+  function int(v) { return Math.round(isFinite(v) ? v : 0).toLocaleString("en-US"); }
+  function trim(v) { var n = parseFloat(v); return isFinite(n) ? String(Math.round(n * 100) / 100) : "0"; }
+
+  var IDS = ["takeHome","expenses","taxRate","vacationWeeks","hoursPerWeek","nonBillable","margin","billablePerDay"];
+
+  function readState() {
+    return {
+      currency: $("currency").value,
+      takeHome: Math.max(0, num($("takeHome"))),
+      expenses: Math.max(0, num($("expenses"))),
+      taxRate: clamp(num($("taxRate")), 0, 70),
+      vacationWeeks: clamp(num($("vacationWeeks")), 0, 40),
+      hoursPerWeek: clamp(num($("hoursPerWeek")), 1, 80),
+      nonBillable: clamp(num($("nonBillable")), 0, 90),
+      margin: clamp(num($("margin")), 0, 100),
+      billablePerDay: clamp(num($("billablePerDay")), 1, 12)
+    };
+  }
+
+  function compute(s) {
+    var weeks = Math.max(1, 52 - s.vacationWeeks);
+    var billablePerWeek = Math.max(0.1, s.hoursPerWeek * (1 - s.nonBillable / 100));
+    var hoursPerYear = Math.max(1, billablePerWeek * weeks);
+    var tax = Math.min(s.taxRate, 95) / 100;
+    var preTax = s.takeHome / Math.max(0.05, 1 - tax);
+    var revenue = preTax + s.expenses;
+    var floor = revenue / hoursPerYear;
+    var rate = roundUp(floor * (1 + s.margin / 100), 5);
+    return {
+      weeks: weeks, billablePerWeek: billablePerWeek, hoursPerYear: hoursPerYear, tax: tax,
+      revenue: revenue, floor: floor, rate: rate,
+      dayRate: rate * s.billablePerDay, weekRate: rate * billablePerWeek,
+      keep: Math.max(0, (rate * hoursPerYear - s.expenses) * (1 - tax))
+    };
+  }
+
+  function render() {
+    var s = readState();
+    CUR = s.currency;
+    var c = compute(s);
+
+    var sym = SYMBOLS[CUR] || "";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cur]"), function (el) { el.textContent = sym; });
+
+    var whole = Math.abs(c.rate - Math.round(c.rate)) < 0.005;
+    $("rateValue").innerHTML = money(c.rate, whole ? 0 : 2) + "<span>/h</span>";
+    $("floorValue").textContent = money(c.floor);
+    $("bufferValue").textContent = trim(s.margin) + "%";
+    $("hoursValue").textContent = int(c.hoursPerYear);
+    $("pillDay").textContent = "Day rate " + money(c.dayRate);
+    $("pillWeek").textContent = "Week rate " + money(c.weekRate);
+    $("revValue").textContent = money(c.revenue);
+    $("revNote").textContent = "to take home " + money(s.takeHome);
+    $("keepValue").textContent = money(c.keep);
+    $("keepNote").textContent = "take-home at " + money(c.rate) + "/h";
+
+    try {
+      var data = { f: {}, c: CUR };
+      IDS.forEach(function (id) { data.f[id] = $(id).value; });
+      localStorage.setItem("scopeguard.demo.v1", JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  IDS.forEach(function (id) {
+    var el = $(id);
+    el.addEventListener("input", render);
+    el.addEventListener("change", render);
+    el.addEventListener("focus", function () { if (el.type === "number") { try { el.select(); } catch (e) {} } });
+  });
+  $("currency").addEventListener("change", render);
+
+  try {
+    var raw = localStorage.getItem("scopeguard.demo.v1");
+    if (raw) {
+      var d = JSON.parse(raw);
+      if (d && d.c) $("currency").value = d.c;
+      if (d && d.f) IDS.forEach(function (id) { if (d.f[id] !== undefined && d.f[id] !== "") $(id).value = d.f[id]; });
+    }
+  } catch (e) {}
+
+  render();
+})();
+</script>
+</body>
+</html>
